@@ -654,10 +654,10 @@ export default function HomePage() {
           <div className="flex-1 flex flex-col overflow-hidden relative bg-[#F4F6F8]">
 
             {/* Header / Interactive Location Changer */}
-            <div className="bg-[#FFE043] px-5 py-3.5 border-b border-yellow-400 flex items-center justify-between shrink-0 shadow-xs z-50">
+            <div className="bg-white/80 backdrop-blur-md px-5 py-3.5 border-b border-slate-200/60 flex items-center justify-between shrink-0 shadow-3xs z-50">
               {showLocationSearch ? (
                 <div className="flex-1 flex flex-col relative">
-                  <div className="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs">
+                  <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 shadow-3xs">
                     <MapPin className="w-4 h-4 text-[#0C831F] shrink-0" />
                     <input
                       type="text"
@@ -686,18 +686,18 @@ export default function HomePage() {
                   )}
                 </div>
               ) : (
-                <button onClick={() => setShowLocationSearch(true)} className="flex items-center gap-2 text-left focus:outline-none cursor-pointer group">
-                  <div className="w-8 h-8 rounded-full bg-white/30 flex items-center justify-center group-hover:bg-white/50 transition-all shrink-0">
+                <button onClick={() => setShowLocationSearch(true)} className="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer group">
+                  <div className="w-8 h-8 rounded-full bg-[#0C831F]/10 flex items-center justify-center group-hover:bg-[#0C831F]/20 transition-all shrink-0">
                     <MapPin className="w-4.5 h-4.5 text-[#0C831F]" />
                   </div>
                   <div>
-                    <span className="text-[9px] font-black text-slate-700 uppercase tracking-widest block leading-none">Your Location (Tap to change)</span>
-                    <span className="text-xs font-black text-slate-950 truncate max-w-[220px] block mt-0.5">{patientAddress}</span>
+                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block leading-none">Your Location (Tap to change)</span>
+                    <span className="text-xs font-black text-slate-800 group-hover:text-[#0C831F] transition-all truncate max-w-[220px] block mt-0.5">{patientAddress}</span>
                   </div>
                 </button>
               )}
               {!showLocationSearch && (
-                <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center border border-slate-200 shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#0C831F]/10 flex items-center justify-center border border-slate-200 shrink-0">
                   <Shield className="w-4 h-4 text-[#0C831F]" />
                 </div>
               )}
@@ -763,6 +763,30 @@ export default function HomePage() {
 
             {/* ── Scrollable bottom cards ── */}
             <div className="flex-1 overflow-y-auto flex flex-col gap-3 px-4 pb-4 scrollbar-none min-h-0">
+
+              {/* Quick Symptoms Triage Selector */}
+              <div className="bg-white border border-slate-200/60 rounded-3xl p-4 shadow-2xs shrink-0 text-left">
+                <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-3 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#0C831F]" />
+                  <span>Quick Emergency Triage</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { icon: HeartPulse, label: "Chest Pain", query: "my father has chest pain", color: "text-rose-600 bg-rose-50 border-rose-100" },
+                    { icon: Brain, label: "Stroke / Lakwa", query: "possible stroke slurred speech face droop", color: "text-purple-600 bg-purple-50 border-purple-100" },
+                    { icon: AlertTriangle, label: "Accident / Chot", query: "road accident heavy bleeding injury", color: "text-amber-600 bg-amber-50 border-amber-100" },
+                    { icon: Wind, label: "Saas Problem", query: "difficulty breathing saas nahi aa rahi oxygen low", color: "text-blue-600 bg-blue-50 border-blue-100" },
+                    { icon: Baby, label: "Baccha Crisis", query: "child high fever fits baby not breathing", color: "text-teal-600 bg-teal-50 border-teal-100" },
+                    { icon: Truck, label: "Labour Pain", query: "pregnant lady labour delivery pain water broke", color: "text-pink-600 bg-pink-50 border-pink-100" }
+                  ].map(({ icon: Icon, label, query, color }) => (
+                    <button key={label} onClick={() => { setSpeechText(label); submitToApi(query); }}
+                      className={`flex flex-col items-center justify-center p-3 rounded-2xl border text-center transition-all cursor-pointer hover:scale-[1.03] active:scale-[0.97] shadow-3xs ${color}`}>
+                      <Icon className="w-5.5 h-5.5 stroke-[2.2] mb-1.5 animate-pulse" />
+                      <span className="text-[9px] font-black leading-tight">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {/* Book Ambulance Quick Action */}
               <button onClick={() => { setSpeechText("SOS Emergency Dispatch"); submitToApi("emergency ambulance booking"); }}
