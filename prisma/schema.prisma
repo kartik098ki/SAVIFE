@@ -1,0 +1,96 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Emergency Session Record ───────────────────────────────────────
+// Every voice interaction that triggers triage creates one of these.
+model EmergencySession {
+  id                String   @id @default(cuid())
+
+  // Patient location at time of emergency
+  patientLat        Float
+  patientLng        Float
+  patientAddress    String?
+
+  // AI triage results
+  voiceTranscript   String?
+  detectedCondition String?
+  severity          String?  // "critical" | "high" | "moderate" | "low"
+  requiredSpecialty String?
+  aiConfidenceScore Float?
+
+  // Selected hospital
+  hospitalName      String?
+  hospitalLat       Float?
+  hospitalLng       Float?
+  hospitalPhone     String?
+  distanceKm        Float?
+  etaMins           Int?
+
+  // Ambulance booking reference
+  ambulanceBookingId String?
+
+  // Timestamps
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ─── Ambulance Booking ──────────────────────────────────────────────
+model AmbulanceBooking {
+  id                String   @id @default(cuid())
+
+  // Patient pickup
+  pickupLat         Float
+  pickupLng         Float
+  pickupAddress     String?
+
+  // Hospital destination
+  hospitalName      String?
+  hospitalLat       Float?
+  hospitalLng       Float?
+
+  // Driver & vehicle (populated by ambulance provider API or simulation)
+  driverName        String?
+  driverPhone       String?
+  vehicleNumber     String?
+  vehicleType       String?  // "basic" | "als" | "icu_mobile"
+
+  // Tracking state
+  status            String   @default("requested") // "requested" | "dispatched" | "en_route" | "arrived" | "cancelled"
+  currentLat        Float?
+  currentLng        Float?
+  distanceRemaining Float?
+  etaRemaining      Int?
+
+  // Timestamps
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ─── Emergency Contacts ─────────────────────────────────────────────
+model EmergencyContact {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  relation  String?
+  createdAt DateTime @default(now())
+}
+
+// ─── User Profile (for future JWT auth) ─────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  phone     String?
+  bloodGroup String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
